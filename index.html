@@ -279,7 +279,7 @@ document.getElementById("stops").innerHTML = '<button data-id="about">About me</
 document.getElementById("stops").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b){ show(b.dataset.id); try{ panel.scrollIntoView({behavior:"smooth",block:"start"}); }catch(_){} } });
 document.querySelectorAll("[data-about]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); show("about"); try{ panel.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(_){} }));
 window.addEventListener("hashchange",()=>{ const h=getHash(); if(h && h!=="contact") show(h); });
-show(getHash()&&getHash()!=="contact"?getHash():"about");
+if(getHash()==="contact"){ mark("about"); panel.innerHTML=ABOUT; try{ document.getElementById("contact").scrollIntoView(); }catch(_){} } else show(getHash()||"about");
 
 // contact form: send with fetch, show clear success / error messages
 (function(){

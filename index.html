@@ -87,6 +87,18 @@ svg{display:block;width:100%;min-width:760px;height:auto}
 .end .yr{font:400 14px "Overpass",sans-serif;fill:var(--muted)}
 .end:hover rect,.end:focus-visible rect,.end.on rect{fill:var(--fe)}
 footer{margin-top:28px;color:var(--muted);font-size:14px}
+.contactcard{margin-top:28px;background:var(--map);border:1px solid var(--rule);border-radius:16px;padding:24px;max-width:640px;scroll-margin-top:16px}
+.contactcard h2{margin:0;font-size:26px;font-weight:800}
+.contactcard p{margin:6px 0 16px;color:var(--muted)}
+.contactcard label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+.contactcard input,.contactcard textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--rule);border-radius:10px;padding:9px 12px}
+.contactcard input:focus,.contactcard textarea:focus{border-color:var(--fe);outline:none}
+.contactcard textarea{min-height:120px;resize:vertical}
+.contactcard .hp{position:absolute;left:-9999px}
+.contactcard button{margin-top:16px;font:600 15px "Overpass",sans-serif;background:var(--ink);color:var(--map);border:0;border-radius:999px;padding:10px 22px 8px;cursor:pointer}
+.contactcard button:disabled{opacity:.6;cursor:wait}
+.status{margin-top:12px;font-weight:600;min-height:1.5em}
+.status.ok{color:var(--data)}.status.err{color:var(--java)}
 </style>
 </head>
 <body>
@@ -98,6 +110,7 @@ footer{margin-top:28px;color:var(--muted);font-size:14px}
     </div>
     <div class="contact">
       <a href="#about" data-about id="aboutBtn">About me</a>
+      <a href="#contact">Contact form</a>
       <a href="mailto:kritipatel013@gmail.com">Email me</a>
       <a href="https://github.com/Kriti0301">GitHub</a>
     </div>
@@ -111,6 +124,25 @@ footer{margin-top:28px;color:var(--muted);font-size:14px}
   </div>
   <nav class="stops" aria-label="Stations"><h2>Stations</h2><div id="stops"></div></nav>
   <p class="hint">Click a station, or a line name to show only that line. Stations run roughly left to right in time.</p>
+  <section class="contactcard" id="contact" aria-labelledby="contactTitle">
+    <h2 id="contactTitle">Contact me</h2>
+    <p>Hiring, a question about a project, or just saying hi? Send a message and it comes straight to my inbox.</p>
+    <form id="contactForm" action="https://formsubmit.co/kritipatel013@gmail.com" method="POST" novalidate>
+      <input type="hidden" name="_subject" value="New message from your portfolio">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="https://kriti0301.github.io/?sent=1#contact">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label for="cf-name">Name</label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100">
+      <label for="cf-email">Email</label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="150">
+      <label for="cf-msg">Message</label>
+      <textarea id="cf-msg" name="message" required maxlength="3000"></textarea>
+      <button type="submit" id="cf-send">Send message</button>
+      <div class="status" id="cf-status" role="status" aria-live="polite"></div>
+    </form>
+  </section>
   <footer>Brandon, Manitoba. Open to software developer roles across Canada</footer>
 </div>
 
@@ -214,7 +246,7 @@ const ABOUT=`<div class="kind">Start here</div><h2>Hi, I'm Kriti</h2>
   <div class="meta">Currently a Technical Support Expert at Teleperformance (since July 2026), and looking for my next developer role. Based in Brandon, Manitoba.</div>`;
 const CONTACT=`<div class="kind">Next stop</div><h2>Your team?</h2>
   <p>I'm looking for a software developer role anywhere in Canada. The fastest way to reach me is email.</p>
-  <div class="btns"><a class="pri" href="mailto:kritipatel013@gmail.com">kritipatel013@gmail.com</a><a href="https://github.com/Kriti0301">GitHub</a></div>`;
+  <div class="btns"><a class="pri" href="#contact">Send a message</a><a href="mailto:kritipatel013@gmail.com">kritipatel013@gmail.com</a><a href="https://github.com/Kriti0301">GitHub</a></div>`;
 function setHash(id){ try{ if(location.hash.slice(1)!==id) history.replaceState(null,"","#"+id); }catch(e){} }
 function getHash(){ try{ return location.hash.slice(1); }catch(e){ return ""; } }
 function mark(id){ const ab=document.getElementById("aboutBtn"); ab.classList.toggle("on",id==="about"); if(id==="about") ab.setAttribute("aria-current","true"); else ab.removeAttribute("aria-current"); sg.classList.toggle("on",id==="about"); eg.classList.toggle("on",id==="next"); document.querySelectorAll(".stn").forEach(g=>g.classList.toggle("on",g.dataset.id===id)); document.querySelectorAll("#stops button").forEach(b=>b.classList.toggle("on",b.dataset.id===id)); }
@@ -246,8 +278,32 @@ document.getElementById("stops").innerHTML = '<button data-id="about">About me</
   '<button data-id="next">Contact</button>';
 document.getElementById("stops").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b){ show(b.dataset.id); try{ panel.scrollIntoView({behavior:"smooth",block:"start"}); }catch(_){} } });
 document.querySelectorAll("[data-about]").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); show("about"); try{ panel.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(_){} }));
-window.addEventListener("hashchange",()=>{ const h=getHash(); if(h) show(h); });
-show(getHash()||"about");
+window.addEventListener("hashchange",()=>{ const h=getHash(); if(h && h!=="contact") show(h); });
+show(getHash()&&getHash()!=="contact"?getHash():"about");
+
+// contact form: send with fetch, show clear success / error messages
+(function(){
+  const f=document.getElementById("contactForm"), st=document.getElementById("cf-status"), btn=document.getElementById("cf-send");
+  const say=(msg,cls)=>{ st.textContent=msg; st.className="status "+(cls||""); };
+  try{ if(new URLSearchParams(location.search).get("sent")==="1") say("Thanks! Your message was sent. I'll reply soon.","ok"); }catch(e){}
+  f.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const d=new FormData(f);
+    if(d.get("_honey")) return;
+    const name=(d.get("name")||"").trim(), email=(d.get("email")||"").trim(), msg=(d.get("message")||"").trim();
+    if(!name||!email||!msg){ say("Please fill in your name, email and message.","err"); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ say("Please enter a valid email address.","err"); f.email.focus(); return; }
+    btn.disabled=true; say("Sending…");
+    try{
+      const r=await fetch("https://formsubmit.co/ajax/kritipatel013@gmail.com",{method:"POST",headers:{"Accept":"application/json"},body:d});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok && String(j.success)==="true"){ f.reset(); say("Thanks! Your message was sent. I'll reply soon.","ok"); }
+      else throw new Error(j.message||"Send failed");
+    }catch(err){
+      say("Sorry, the message couldn't be sent. Please try again or email kritipatel013@gmail.com.","err");
+    }finally{ btn.disabled=false; }
+  });
+})();
 </script>
 </body>
 </html>

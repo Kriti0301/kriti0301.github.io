@@ -297,11 +297,15 @@ show(getHash()&&getHash()!=="contact"?getHash():"about");
     try{
       const r=await fetch("https://formsubmit.co/ajax/kritipatel013@gmail.com",{method:"POST",headers:{"Accept":"application/json"},body:d});
       const j=await r.json().catch(()=>({}));
-      if(r.ok && String(j.success)==="true"){ f.reset(); say("Thanks! Your message was sent. I'll reply soon.","ok"); }
+      if(r.ok && String(j.success)==="true"){ f.reset(); say("Thanks! Your message was sent. I'll reply soon.","ok"); btn.disabled=false; return; }
       else throw new Error(j.message||"Send failed");
     }catch(err){
-      say("Sorry, the message couldn't be sent. Please try again or email kritipatel013@gmail.com.","err");
-    }finally{ btn.disabled=false; }
+      // quick send failed: fall back to a normal form post, which always reaches the form service
+      say("Sending…");
+      HTMLFormElement.prototype.submit.call(f);
+      return;
+    }
+    btn.disabled=false;
   });
 })();
 </script>

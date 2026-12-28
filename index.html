@@ -127,12 +127,12 @@ footer{margin-top:28px;color:var(--muted);font-size:14px}
   <section class="contactcard" id="contact" aria-labelledby="contactTitle">
     <h2 id="contactTitle">Contact me</h2>
     <p>Hiring, a question about a project, or just saying hi? Send a message and it comes straight to my inbox.</p>
-    <form id="contactForm" action="https://formsubmit.co/kritipatel013@gmail.com" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="New message from your portfolio">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" value="https://kriti0301.github.io/?sent=1#contact">
-      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <form id="contactForm" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="ca3f1fa3-5fa8-4dbd-8a52-97694aae7957">
+      <input type="hidden" name="subject" value="New message from your portfolio">
+      <input type="hidden" name="from_name" value="Kriti's portfolio">
+      <input type="hidden" name="redirect" value="https://kriti0301.github.io/?sent=1#contact">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label for="cf-name">Name</label>
       <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100">
       <label for="cf-email">Email</label>
@@ -289,15 +289,15 @@ show(getHash()&&getHash()!=="contact"?getHash():"about");
   f.addEventListener("submit",async e=>{
     e.preventDefault();
     const d=new FormData(f);
-    if(d.get("_honey")) return;
+    if(d.get("botcheck")) return;
     const name=(d.get("name")||"").trim(), email=(d.get("email")||"").trim(), msg=(d.get("message")||"").trim();
     if(!name||!email||!msg){ say("Please fill in your name, email and message.","err"); return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ say("Please enter a valid email address.","err"); f.email.focus(); return; }
     btn.disabled=true; say("Sending…");
     try{
-      const r=await fetch("https://formsubmit.co/ajax/kritipatel013@gmail.com",{method:"POST",headers:{"Accept":"application/json"},body:d});
+      const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Accept":"application/json"},body:d});
       const j=await r.json().catch(()=>({}));
-      if(r.ok && String(j.success)==="true"){ f.reset(); say("Thanks! Your message was sent. I'll reply soon.","ok"); btn.disabled=false; return; }
+      if(r.ok && j.success===true){ f.reset(); say("Thanks! Your message was sent. I'll reply soon.","ok"); btn.disabled=false; return; }
       else throw new Error(j.message||"Send failed");
     }catch(err){
       // quick send failed: fall back to a normal form post, which always reaches the form service
